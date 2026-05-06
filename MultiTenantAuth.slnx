@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MultiTenantAuth.API/MultiTenantAuth.API.csproj" />
+  <Project Path="MultiTenantAuth.Application/MultiTenantAuth.Application.csproj" />
+  <Project Path="MultiTenantAuth.Domain/MultiTenantAuth.Domain.csproj" />
+  <Project Path="MultiTenantAuth.Infrastructure/MultiTenantAuth.Infrastructure.csproj" />
+</Solution>
