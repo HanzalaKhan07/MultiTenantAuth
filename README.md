@@ -421,7 +421,7 @@ MIT License - Free to use, modify, and distribute
 
 ****
 - GitHub: [@Hanzala Khan](https://github.com/HanzalaKhan07)
-- Email: hanzala.connect@gmail.com@example.com
+- Email: hanzala.connect@gmail.com
 
 ---
 
