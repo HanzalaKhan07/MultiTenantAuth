@@ -1,9 +1,9 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MultiTenantAuth.API.Models;
 using MultiTenantAuth.Application.DTOs.Campus;
 using MultiTenantAuth.Application.Interfaces;
+using MultiTenantAuth.Infrastructure.Services;
 
 namespace MultiTenantAuth.API.Controllers;
 
@@ -13,18 +13,14 @@ namespace MultiTenantAuth.API.Controllers;
 public class CampusController : ControllerBase
 {
     private readonly ICampusService _campusService;
+    private readonly IMultiTenantAuthorizationService _authService;
 
-    public CampusController(ICampusService campusService)
+    public CampusController(
+        ICampusService campusService,
+        IMultiTenantAuthorizationService authService)
     {
         _campusService = campusService;
-    }
-
-    private Guid GetTenantIdFromClaims()
-    {
-        var tenantClaim = User.FindFirst("tenantId")?.Value;
-        if (!Guid.TryParse(tenantClaim, out var tenantId))
-            throw new Exception("TenantId not found in token");
-        return tenantId;
+        _authService = authService;
     }
 
     [HttpGet]
@@ -32,9 +28,8 @@ public class CampusController : ControllerBase
     {
         try
         {
-            var userTenantId = GetTenantIdFromClaims();
-            if (!User.IsInRole("SuperAdmin") && tenantId != userTenantId)
-                throw new Exception("Access denied");
+            if (!_authService.CanAccessSchool(User, tenantId))
+                return Forbid();
 
             var campuses = await _campusService.GetAllAsync(tenantId);
 
@@ -61,9 +56,8 @@ public class CampusController : ControllerBase
     {
         try
         {
-            var userTenantId = GetTenantIdFromClaims();
-            if (!User.IsInRole("SuperAdmin") && tenantId != userTenantId)
-                throw new Exception("Access denied");
+            if (!_authService.CanAccessSchool(User, tenantId))
+                return Forbid();
 
             var campus = await _campusService.GetByIdAsync(id, tenantId);
 
@@ -91,9 +85,8 @@ public class CampusController : ControllerBase
     {
         try
         {
-            var userTenantId = GetTenantIdFromClaims();
-            if (!User.IsInRole("SuperAdmin") && tenantId != userTenantId)
-                throw new Exception("Access denied");
+            if (!_authService.CanAccessSchool(User, tenantId))
+                return Forbid();
 
             var campus = await _campusService.CreateAsync(tenantId, request);
 
@@ -121,9 +114,8 @@ public class CampusController : ControllerBase
     {
         try
         {
-            var userTenantId = GetTenantIdFromClaims();
-            if (!User.IsInRole("SuperAdmin") && tenantId != userTenantId)
-                throw new Exception("Access denied");
+            if (!_authService.CanAccessSchool(User, tenantId))
+                return Forbid();
 
             var campus = await _campusService.UpdateAsync(id, tenantId, request);
 
@@ -151,9 +143,8 @@ public class CampusController : ControllerBase
     {
         try
         {
-            var userTenantId = GetTenantIdFromClaims();
-            if (!User.IsInRole("SuperAdmin") && tenantId != userTenantId)
-                throw new Exception("Access denied");
+            if (!_authService.CanAccessSchool(User, tenantId))
+                return Forbid();
 
             await _campusService.DeleteAsync(id, tenantId);
 

@@ -66,6 +66,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITenantService, TenantService>();
 builder.Services.AddScoped<ICampusService, CampusService>();
+builder.Services.AddScoped<IMultiTenantAuthorizationService, MultiTenantAuthorizationService>();
 builder.Services.AddScoped<DataSeeder>();
 
 // ========== CONTROLLERS ==========

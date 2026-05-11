@@ -1,35 +1,37 @@
-﻿// TenantController handles all Tenant API endpoints
-// All endpoints require authentication
-// Only SuperAdmin can create/update/delete tenants
-
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MultiTenantAuth.API.Models;
 using MultiTenantAuth.Application.DTOs.Tenant;
 using MultiTenantAuth.Application.Interfaces;
+using MultiTenantAuth.Infrastructure.Services;
 
 namespace MultiTenantAuth.API.Controllers;
 
 [ApiController]
 [Route("api/v1/tenants")]
-[Authorize] // All endpoints require authentication
+[Authorize]
 public class TenantController : ControllerBase
 {
     private readonly ITenantService _tenantService;
+    private readonly IMultiTenantAuthorizationService _authService;
 
-    public TenantController(ITenantService tenantService)
+    public TenantController(
+        ITenantService tenantService,
+        IMultiTenantAuthorizationService authService)
     {
         _tenantService = tenantService;
+        _authService = authService;
     }
 
-    /// Get all tenants (schools)
-    /// Only SuperAdmin can access
     [HttpGet]
     [Authorize(Roles = "SuperAdmin")]
     public async Task<ActionResult<ApiResponse<IEnumerable<TenantResponseDto>>>> GetAll()
     {
         try
         {
+            if (!_authService.IsSuperAdmin(User))
+                return Forbid();
+
             var tenants = await _tenantService.GetAllAsync();
 
             return Ok(new ApiResponse<IEnumerable<TenantResponseDto>>
@@ -50,12 +52,14 @@ public class TenantController : ControllerBase
         }
     }
 
-    /// Get single tenant by ID
     [HttpGet("{id}")]
     public async Task<ActionResult<ApiResponse<TenantResponseDto>>> GetById(Guid id)
     {
         try
         {
+            if (!_authService.CanAccessSchool(User, id))
+                return Forbid();
+
             var tenant = await _tenantService.GetByIdAsync(id);
 
             return Ok(new ApiResponse<TenantResponseDto>
@@ -76,15 +80,15 @@ public class TenantController : ControllerBase
         }
     }
 
-    /// Create new tenant
-    /// Only SuperAdmin can create tenants
     [HttpPost]
     [Authorize(Roles = "SuperAdmin")]
     public async Task<ActionResult<ApiResponse<TenantResponseDto>>> Create([FromBody] CreateTenantRequest request)
     {
         try
         {
-            // FluentValidation validates request automatically
+            if (!_authService.IsSuperAdmin(User))
+                return Forbid();
+
             var tenant = await _tenantService.CreateAsync(request);
 
             return Ok(new ApiResponse<TenantResponseDto>
@@ -105,14 +109,15 @@ public class TenantController : ControllerBase
         }
     }
 
-    /// Update tenant details
-    /// Only SuperAdmin can update
     [HttpPut("{id}")]
     [Authorize(Roles = "SuperAdmin")]
     public async Task<ActionResult<ApiResponse<TenantResponseDto>>> Update(Guid id, [FromBody] CreateTenantRequest request)
     {
         try
         {
+            if (!_authService.IsSuperAdmin(User))
+                return Forbid();
+
             var tenant = await _tenantService.UpdateAsync(id, request);
 
             return Ok(new ApiResponse<TenantResponseDto>
@@ -133,14 +138,15 @@ public class TenantController : ControllerBase
         }
     }
 
-    /// Delete tenant (soft delete)
-    /// Only SuperAdmin can delete
     [HttpDelete("{id}")]
     [Authorize(Roles = "SuperAdmin")]
     public async Task<ActionResult<ApiResponse<object>>> Delete(Guid id)
     {
         try
         {
+            if (!_authService.IsSuperAdmin(User))
+                return Forbid();
+
             await _tenantService.DeleteAsync(id);
 
             return Ok(new ApiResponse<object>
