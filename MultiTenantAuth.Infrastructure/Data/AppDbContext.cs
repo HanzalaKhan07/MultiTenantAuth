@@ -20,6 +20,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<Campus> Campuses { get; set; }
     public DbSet<Class> Classes { get; set; }
     public DbSet<Student> Students { get; set; }
+    public DbSet<Teacher> Teachers { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -83,6 +84,31 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
             .IsRequired()
             .HasMaxLength(255);
         builder.Entity<Student>()
+            .HasQueryFilter(x => !x.IsDeleted);
+
+        //Teacher Config
+
+        builder.Entity<Teacher>()
+     .HasKey(x => x.Id);
+
+        builder.Entity<Teacher>()
+            .Property(x => x.EmployeeId)
+            .IsRequired()
+            .HasMaxLength(50);
+
+        builder.Entity<Teacher>()
+            .Property(x => x.Qualification)
+            .HasMaxLength(200);
+
+        builder.Entity<Teacher>()
+            .Property(x => x.CNIC)
+            .HasMaxLength(20);
+
+        builder.Entity<Teacher>()
+    .Property(x => x.Salary)
+    .HasPrecision(18, 2);
+
+        builder.Entity<Teacher>()
             .HasQueryFilter(x => !x.IsDeleted);
 
         // User Config
