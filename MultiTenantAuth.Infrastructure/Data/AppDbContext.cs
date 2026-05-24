@@ -19,6 +19,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<Tenant> Tenants { get; set; }
     public DbSet<Campus> Campuses { get; set; }
     public DbSet<Class> Classes { get; set; }
+    public DbSet<Student> Students { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -64,6 +65,24 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
             .IsRequired()
             .HasMaxLength(10);
         builder.Entity<Class>()
+            .HasQueryFilter(x => !x.IsDeleted);
+
+        // Student Config
+        builder.Entity<Student>()
+            .HasKey(x => x.Id);
+        builder.Entity<Student>()
+            .Property(x => x.RollNumber)
+            .IsRequired()
+            .HasMaxLength(20);
+        builder.Entity<Student>()
+            .Property(x => x.AdmissionNo)
+            .IsRequired()
+            .HasMaxLength(30);
+        builder.Entity<Student>()
+            .Property(x => x.ParentName)
+            .IsRequired()
+            .HasMaxLength(255);
+        builder.Entity<Student>()
             .HasQueryFilter(x => !x.IsDeleted);
 
         // User Config

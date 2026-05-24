@@ -57,6 +57,8 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssemblyContaining<LoginRequestValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterSchoolRequestValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateStudentRequestValidator>();
+
 
 // ========== SWAGGER ==========
 builder.Services.AddSwaggerGen(options =>
@@ -100,6 +102,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITenantService, TenantService>();
 builder.Services.AddScoped<ICampusService, CampusService>();
 builder.Services.AddScoped<IClassService, ClassService>();
+builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddScoped<IMultiTenantAuthorizationService, MultiTenantAuthorizationService>();
 builder.Services.AddScoped<DataSeeder>();
 
