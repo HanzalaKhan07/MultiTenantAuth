@@ -104,6 +104,8 @@ builder.Services.AddScoped<ICampusService, CampusService>();
 builder.Services.AddScoped<IClassService, ClassService>();
 builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddScoped<ITeacherService, TeacherService>();
+builder.Services.AddScoped<ISubjectService, SubjectService>();
+builder.Services.AddScoped<IClassSubjectService, ClassSubjectService>();
 builder.Services.AddScoped<IMultiTenantAuthorizationService, MultiTenantAuthorizationService>();
 builder.Services.AddScoped<DataSeeder>();
 

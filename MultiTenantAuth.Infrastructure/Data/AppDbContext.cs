@@ -21,6 +21,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<Class> Classes { get; set; }
     public DbSet<Student> Students { get; set; }
     public DbSet<Teacher> Teachers { get; set; }
+    public DbSet<Subject> Subjects { get; set; }
+    public DbSet<ClassSubject> ClassSubjects { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -110,6 +112,42 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
         builder.Entity<Teacher>()
             .HasQueryFilter(x => !x.IsDeleted);
+
+        // Subject Config
+        builder.Entity<Subject>()
+            .HasKey(x => x.Id);
+
+        builder.Entity<Subject>()
+            .Property(x => x.Name)
+            .IsRequired()
+            .HasMaxLength(100);
+
+        builder.Entity<Subject>()
+            .Property(x => x.Code)
+            .IsRequired()
+            .HasMaxLength(20);
+
+        builder.Entity<Subject>()
+            .HasQueryFilter(x => !x.IsDeleted);
+
+
+        // ClassSubject Config
+        builder.Entity<ClassSubject>()
+            .HasKey(x => x.Id);
+
+        // Relationship: ClassSubject → Class
+        builder.Entity<ClassSubject>()
+            .HasOne<Class>()
+            .WithMany()
+            .HasForeignKey(x => x.ClassId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Relationship: ClassSubject → Subject
+        builder.Entity<ClassSubject>()
+            .HasOne<Subject>()
+            .WithMany()
+            .HasForeignKey(x => x.SubjectId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // User Config
         builder.Entity<ApplicationUser>()
